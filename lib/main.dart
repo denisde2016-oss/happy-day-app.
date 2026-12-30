@@ -2,23 +2,25 @@ import 'package:flutter/material.dart';
 
 void main() => runApp(const HappyDayApp());
 
-class Palette {
-  static const cream = Color(0xFFFFFBF3);
+class HDColors {
+  static const cream = Color(0xFFFFFBF4);
   static const ink = Color(0xFF394B59);
-  static const muted = Color(0xFF71818A);
-  static const blue = Color(0xFFE4F3FB);
-  static const yellow = Color(0xFFFFF0C9);
-  static const green = Color(0xFFE5F3E5);
-  static const pink = Color(0xFFFCE8EE);
-  static const purple = Color(0xFFEDE8FA);
+  static const muted = Color(0xFF7B8990);
+  static const blue = Color(0xFFE5F3FA);
+  static const yellow = Color(0xFFFFF1CC);
+  static const green = Color(0xFFE7F2E5);
+  static const pink = Color(0xFFFBE8ED);
+  static const lilac = Color(0xFFEEEAF8);
+  static const peach = Color(0xFFFBEBDD);
   static const accent = Color(0xFF438EAD);
-  static const orange = Color(0xFFF3B56C);
+  static const brown = Color(0xFFB87948);
+  static const white = Colors.white;
 }
 
-enum AppRole { owner, teacher, parent }
+enum UserRole { owner, teacher, parent }
 
-class DemoChild {
-  DemoChild(this.name, this.age, this.group, {this.present = true, this.note = 'Хорошее настроение'});
+class ChildRecord {
+  ChildRecord({required this.name, required this.age, required this.group, this.present = true, this.note = 'Хорошее настроение'});
   String name;
   String age;
   String group;
@@ -26,311 +28,615 @@ class DemoChild {
   String note;
 }
 
-class DemoMessage {
-  DemoMessage(this.text, this.from, this.time);
-  String text;
-  bool from;
+class DiaryRecord {
+  DiaryRecord(this.title, this.detail, this.time, this.icon);
+  String title;
+  String detail;
   String time;
+  IconData icon;
+}
+
+class ChatRecord {
+  ChatRecord(this.text, this.time, this.fromParent);
+  String text;
+  String time;
+  bool fromParent;
+}
+
+class EventRecord {
+  EventRecord(this.title, this.date, this.detail);
+  String title;
+  String date;
+  String detail;
+}
+
+class GalleryRecord {
+  GalleryRecord(this.caption, this.date);
+  String caption;
+  String date;
 }
 
 class HappyDayApp extends StatelessWidget {
   const HappyDayApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'HAPPY DAY Play & Learn',
-    theme: ThemeData(
-      useMaterial3: true,
-      scaffoldBackgroundColor: Palette.cream,
-      colorScheme: ColorScheme.fromSeed(seedColor: Palette.accent),
-      fontFamily: 'Roboto',
-      appBarTheme: const AppBarTheme(backgroundColor: Palette.cream, foregroundColor: Palette.ink, elevation: 0),
-    ),
-    home: const MainScreen(),
-  );
+        title: 'HAPPY DAY Play & Learn',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          useMaterial3: true,
+          scaffoldBackgroundColor: HDColors.cream,
+          colorScheme: ColorScheme.fromSeed(seedColor: HDColors.accent),
+          appBarTheme: const AppBarTheme(backgroundColor: HDColors.cream, foregroundColor: HDColors.ink, elevation: 0),
+          snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, backgroundColor: HDColors.ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
+        ),
+        home: const HomeShell(),
+      );
 }
 
-class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
   @override
-  State<MainScreen> createState() => _MainScreenState();
+  State<HomeShell> createState() => _HomeShellState();
 }
 
-class _MainScreenState extends State<MainScreen> {
-  AppRole role = AppRole.parent;
+class _HomeShellState extends State<HomeShell> {
+  UserRole role = UserRole.parent;
   int tab = 0;
-  final List<DemoChild> children = [
-    DemoChild('Миша', '4 года', 'Младшая группа'),
-    DemoChild('София', '3 года', 'Младшая группа', present: false, note: 'Сегодня отсутствует'),
-    DemoChild('Артём', '4 года', 'Старшая группа'),
-    DemoChild('Эмма', '2 года', 'Младшая группа'),
+  final List<ChildRecord> children = [
+    ChildRecord(name: 'Миша', age: '4 года', group: 'Младшая группа'),
+    ChildRecord(name: 'София', age: '3 года', group: 'Младшая группа', present: false, note: 'Сегодня отсутствует'),
+    ChildRecord(name: 'Артём', age: '4 года', group: 'Старшая группа'),
+    ChildRecord(name: 'Эмма', age: '2 года', group: 'Младшая группа'),
   ];
-  final List<DemoMessage> messages = [
-    DemoMessage('Доброе утро! Сегодня у детей творческое занятие 🌈', false, '09:10'),
-    DemoMessage('Спасибо! Миша будет рад 😊', true, '09:24'),
+  final List<DiaryRecord> diary = [
+    DiaryRecord('Приход', 'Миша пришёл в садик', '8:42', Icons.login_rounded),
+    DiaryRecord('Завтрак', 'Овсяная каша и банан · съел всё', '9:00', Icons.restaurant_rounded),
+    DiaryRecord('Занятие', 'Рисовали зимний лес', '10:15', Icons.palette_rounded),
+    DiaryRecord('Прогулка', 'Играли на свежем воздухе', '11:20', Icons.park_rounded),
   ];
-  final List<String> diary = ['Приход · 8:42', 'Завтрак · хорошо поел', 'Игры и развивающее занятие', 'Прогулка на свежем воздухе'];
-  final List<String> gallery = ['Весёлое утро в HAPPY DAY', 'Творческое занятие', 'Прогулка'];
-  final List<String> events = ['Новогодний праздник · 30 декабря', 'Зимняя фотосессия · 5 января', 'День открытых дверей · 12 января'];
-  final List<String> menu = ['Завтрак: овсяная каша, банан', 'Обед: суп, курица с рисом', 'Полдник: йогурт и фрукты'];
+  final List<ChatRecord> messages = [
+    ChatRecord('Доброе утро! Сегодня у детей творческое занятие 🌈', '09:10', false),
+    ChatRecord('Спасибо! Миша будет рад 😊', '09:24', true),
+  ];
+  final List<EventRecord> events = [
+    EventRecord('Новогодний праздник', '30 декабря', 'Праздничное утро в HAPPY DAY'),
+    EventRecord('Зимняя фотосессия', '5 января', 'Небольшая тематическая фотосессия'),
+    EventRecord('День открытых дверей', '12 января', 'Встреча с семьями'),
+  ];
+  final List<GalleryRecord> gallery = [
+    GalleryRecord('Весёлое утро в HAPPY DAY', 'Сегодня'),
+    GalleryRecord('Творческое занятие', 'Сегодня'),
+    GalleryRecord('Прогулка', 'Вчера'),
+  ];
+  final List<String> menu = ['Завтрак · овсяная каша, банан', 'Обед · овощной суп, курица с рисом', 'Полдник · йогурт и фрукты'];
+  final List<String> staff = ['Алина · владелица и администратор', 'Воспитатель 1 · 8:30–16:00'];
+  final List<String> incidents = [];
   double weeklyRate = 185;
   double paid = 185;
-  String selectedLanguage = 'Русский';
+  String language = 'Русский';
 
-  bool get isOwner => role == AppRole.owner;
-  bool get isTeacher => role == AppRole.teacher;
-  bool get isParent => role == AppRole.parent;
-  String get roleName => isOwner ? 'Дороти · Администратор' : isTeacher ? 'Воспитатель' : 'Родитель';
+  bool get owner => role == UserRole.owner;
+  bool get teacher => role == UserRole.teacher;
+  bool get parent => role == UserRole.parent;
+  String get roleLabel => owner ? 'Дороти · Администратор' : teacher ? 'Воспитатель' : 'Родитель';
 
-  void openModule(String name) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ModulePage(
-      title: name,
-      role: role,
-      children: children,
-      diary: diary,
-      messages: messages,
-      gallery: gallery,
-      events: events,
-      menu: menu,
-      weeklyRate: weeklyRate,
-      paid: paid,
-      onChanged: () => setState(() {}),
-      onAddDiary: (v) => setState(() => diary.add(v)),
-      onAddEvent: (v) => setState(() => events.add(v)),
-      onAddGallery: (v) => setState(() => gallery.add(v)),
+  void notify(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void openModule(String title) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ModuleScreen(
+      title: title, role: role, children: children, diary: diary, messages: messages,
+      events: events, gallery: gallery, menu: menu, staff: staff, incidents: incidents,
+      weeklyRate: weeklyRate, paid: paid, language: language,
+      onRefresh: () => setState(() {}),
+      onAddChild: (v) => setState(() => children.add(ChildRecord(name: v, age: '3 года', group: 'Новая группа'))),
+      onAddDiary: (title, detail) => setState(() => diary.add(DiaryRecord(title, detail, TimeOfDay.now().format(context), Icons.event_note_rounded))),
+      onAddMessage: (v) => setState(() => messages.add(ChatRecord(v, TimeOfDay.now().format(context), parent))),
+      onAddEvent: (v, date) => setState(() => events.add(EventRecord(v, date, 'Новое событие детского сада'))),
+      onAddGallery: (v) => setState(() => gallery.add(GalleryRecord(v, 'Только что'))),
       onAddMenu: (v) => setState(() => menu.add(v)),
-      onAddMessage: (v) => setState(() => messages.add(DemoMessage(v, true, TimeOfDay.now().format(context)))),
+      onAddStaff: (v) => setState(() => staff.add(v)),
+      onAddIncident: (v) => setState(() => incidents.add(v)),
       onPayment: (v) => setState(() => paid = (paid + v).clamp(0, weeklyRate).toDouble()),
       onRate: (v) => setState(() => weeklyRate = v),
+      onLanguage: (v) => setState(() => language = v),
     )));
   }
 
   @override
   Widget build(BuildContext context) {
-    final destinations = const [
+    const destinations = [
       NavigationDestination(icon: Icon(Icons.home_rounded), label: 'Главная'),
       NavigationDestination(icon: Icon(Icons.child_care_rounded), label: 'Дети'),
       NavigationDestination(icon: Icon(Icons.menu_book_rounded), label: 'Дневник'),
       NavigationDestination(icon: Icon(Icons.chat_bubble_rounded), label: 'Чаты'),
       NavigationDestination(icon: Icon(Icons.grid_view_rounded), label: 'Ещё'),
     ];
+    final pages = [_home(), _childrenTab(), _diaryTab(), _chatTab(), _moreTab()];
     return Scaffold(
       appBar: AppBar(
-        title: const Row(children: [Text('🌈 ', style: TextStyle(fontSize: 23)), Text('HAPPY DAY', style: TextStyle(color: Palette.accent, fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 18))]),
+        title: const Row(children: [Text('🌈 ', style: TextStyle(fontSize: 22)), Text('HAPPY DAY', style: TextStyle(color: HDColors.accent, fontWeight: FontWeight.w900, letterSpacing: 1, fontSize: 18))]),
         actions: [
-          IconButton(onPressed: () => openModule('Уведомления'), icon: const Icon(Icons.notifications_none_rounded, color: Palette.accent)),
-          PopupMenuButton<AppRole>(
-            tooltip: 'Сменить роль', icon: const Icon(Icons.account_circle_rounded, color: Palette.accent, size: 29),
+          IconButton(onPressed: () => openModule('Уведомления'), icon: const Icon(Icons.notifications_none_rounded, color: HDColors.accent)),
+          PopupMenuButton<UserRole>(
+            tooltip: 'Сменить роль', icon: const Icon(Icons.account_circle_rounded, color: HDColors.accent, size: 29),
             onSelected: (v) => setState(() { role = v; tab = 0; }),
             itemBuilder: (_) => const [
-              PopupMenuItem(value: AppRole.owner, child: Text('Дороти — Администратор')),
-              PopupMenuItem(value: AppRole.teacher, child: Text('Воспитатель')),
-              PopupMenuItem(value: AppRole.parent, child: Text('Родитель')),
+              PopupMenuItem(value: UserRole.owner, child: Text('Дороти — Администратор')),
+              PopupMenuItem(value: UserRole.teacher, child: Text('Воспитатель')),
+              PopupMenuItem(value: UserRole.parent, child: Text('Родитель')),
             ],
-          ), const SizedBox(width: 6),
+          ),
+          const SizedBox(width: 6),
         ],
       ),
-      body: SafeArea(child: IndexedStack(index: tab, children: [
-        _home(), _childrenTab(), _diaryTab(), _chatsTab(), _moreTab(),
-      ])),
+      body: SafeArea(child: IndexedStack(index: tab, children: pages)),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: const Color(0xFFDCEEF6), indicatorColor: Palette.yellow, selectedIndex: tab, height: 68,
-        onDestinationSelected: (v) => setState(() => tab = v), destinations: destinations,
+        height: 69, backgroundColor: const Color(0xFFDDEEF5), indicatorColor: HDColors.yellow,
+        selectedIndex: tab, onDestinationSelected: (v) => setState(() => tab = v), destinations: destinations,
       ),
     );
   }
 
   Widget _home() {
-    if (isParent) {
+    if (parent) {
       return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-        _brand(), _welcome('Добро пожаловать!', 'Всё самое важное о дне Миши — в одном месте.'),
-        _wideCard('Мой ребёнок', 'Миша · В садике', Icons.child_friendly_rounded, Palette.blue, () => openModule('Карточка ребёнка')),
-        _wideCard('Сегодня в садике', 'Завтрак · Игры · Прогулка · Обед · Тихий час', Icons.wb_sunny_rounded, Palette.yellow, () => openModule('Дневник')),
-        _wideCard('Ближайшие события', events.take(2).join('\n'), Icons.calendar_month_rounded, Palette.green, () => openModule('Календарь')),
-        _wideCard('Оплата', 'Баланс недели: ${_money(weeklyRate - paid)} к оплате', Icons.account_balance_wallet_rounded, Palette.purple, () => openModule('Оплата')),
-        _wideCard('Сообщения', '${messages.length} сообщения в чате с садом', Icons.mail_rounded, Palette.pink, () => openModule('Сообщения')),
-        _wideCard('Фото и видео', 'Моменты из жизни HAPPY DAY', Icons.photo_library_rounded, Palette.purple, () => openModule('Фото и видео')),
+        const BrandHeader(),
+        const WelcomePanel(title: 'Добро пожаловать!', subtitle: 'Всё самое важное о дне Миши — в одном месте.'),
+        const SectionHeading('Мой день'),
+        _tileGrid([
+          TileInfo('Мой ребёнок', 'Миша · В садике', Icons.child_friendly_rounded, HDColors.blue, 'Карточка ребёнка'),
+          TileInfo('Сегодня в садике', 'Как проходит день', Icons.wb_sunny_rounded, HDColors.yellow, 'Дневник'),
+          TileInfo('Календарь', 'Ближайшие события', Icons.calendar_month_rounded, HDColors.green, 'Календарь'),
+          TileInfo('Оплата', 'Остаток ${money(weeklyRate - paid)}', Icons.account_balance_wallet_rounded, HDColors.lilac, 'Оплата'),
+          TileInfo('Сообщения', '${messages.length} сообщения', Icons.mail_rounded, HDColors.pink, 'Сообщения'),
+        ]),
+        const SizedBox(height: 8),
+        WideTile(title: 'Фото и видео', subtitle: 'Галерея детского сада', icon: Icons.photo_library_rounded, color: HDColors.lilac, onTap: () => openModule('Фото и видео')),
       ]);
     }
-    if (isTeacher) {
+    if (teacher) {
       return ListView(padding: const EdgeInsets.all(16), children: [
-        _brand(), _welcome('Здравствуйте!', 'Ваши дети, занятия и ежедневные записи.'),
-        _grid([
-          _TileData('Моя группа', Icons.groups_rounded, Palette.blue, 'Дети'),
-          _TileData('Посещаемость', Icons.fact_check_rounded, Palette.yellow, 'Посещаемость'),
-          _TileData('Дневник группы', Icons.menu_book_rounded, Palette.green, 'Дневник'),
-          _TileData('Меню', Icons.restaurant_menu_rounded, Palette.pink, 'Меню'),
-          _TileData('Инциденты', Icons.health_and_safety_rounded, Palette.purple, 'Инциденты'),
-          _TileData('Календарь', Icons.calendar_month_rounded, Palette.blue, 'Календарь'),
+        const BrandHeader(),
+        const WelcomePanel(title: 'Здравствуйте!', subtitle: 'Ваша группа, занятия и ежедневные записи.'),
+        _tileGrid([
+          TileInfo('Моя группа', 'Дети на сегодня', Icons.groups_rounded, HDColors.blue, 'Моя группа'),
+          TileInfo('Посещаемость', 'Приход и уход', Icons.fact_check_rounded, HDColors.yellow, 'Посещаемость'),
+          TileInfo('Дневник группы', 'Записи за сегодня', Icons.menu_book_rounded, HDColors.green, 'Дневник'),
+          TileInfo('Меню', 'Питание детей', Icons.restaurant_menu_rounded, HDColors.pink, 'Меню'),
+          TileInfo('Инциденты', 'Записи и уведомления', Icons.health_and_safety_rounded, HDColors.lilac, 'Инциденты'),
+          TileInfo('Календарь', 'События сада', Icons.calendar_month_rounded, HDColors.blue, 'Календарь'),
         ]),
       ]);
     }
     return ListView(padding: const EdgeInsets.all(16), children: [
-      _brand(), _welcome('Панель управления', 'Добро пожаловать в управление HAPPY DAY.'),
-      _grid([
-        _TileData('Дети', Icons.child_care_rounded, Palette.blue, 'Дети'),
-        _TileData('Сотрудники', Icons.people_alt_rounded, Palette.yellow, 'Сотрудники'),
-        _TileData('Посещаемость', Icons.fact_check_rounded, Palette.green, 'Посещаемость'),
-        _TileData('Финансы', Icons.account_balance_wallet_rounded, Palette.purple, 'Финансы'),
-        _TileData('Дневник', Icons.menu_book_rounded, Palette.pink, 'Дневник'),
-        _TileData('Сообщения', Icons.chat_rounded, Palette.blue, 'Сообщения'),
-        _TileData('Меню', Icons.restaurant_menu_rounded, Palette.yellow, 'Меню'),
-        _TileData('Календарь', Icons.calendar_month_rounded, Palette.green, 'Календарь'),
-        _TileData('Фото и видео', Icons.photo_library_rounded, Palette.purple, 'Фото и видео'),
-        _TileData('Архив и история', Icons.inventory_2_rounded, Palette.pink, 'Архив и история'),
-        _TileData('Настройки', Icons.settings_rounded, Palette.blue, 'Настройки'),
-        _TileData('Инциденты', Icons.health_and_safety_rounded, Palette.yellow, 'Инциденты'),
+      const BrandHeader(),
+      const WelcomePanel(title: 'Панель управления', subtitle: 'Добро пожаловать в управление HAPPY DAY.'),
+      const SectionHeading('Основные разделы'),
+      _tileGrid([
+        TileInfo('Дети', 'Карточки и семьи', Icons.child_care_rounded, HDColors.blue, 'Дети'),
+        TileInfo('Сотрудники', 'Команда сада', Icons.people_alt_rounded, HDColors.yellow, 'Сотрудники'),
+        TileInfo('Посещаемость', 'Кто сегодня в садике', Icons.fact_check_rounded, HDColors.green, 'Посещаемость'),
+        TileInfo('Финансы', 'Недельные платежи', Icons.account_balance_wallet_rounded, HDColors.lilac, 'Финансы'),
+        TileInfo('Дневник', 'Ежедневные записи', Icons.menu_book_rounded, HDColors.pink, 'Дневник'),
+        TileInfo('Сообщения', 'Связь с семьями', Icons.chat_rounded, HDColors.blue, 'Сообщения'),
+        TileInfo('Меню', 'Питание на завтра', Icons.restaurant_menu_rounded, HDColors.yellow, 'Меню'),
+        TileInfo('Календарь', 'События и закрытия', Icons.calendar_month_rounded, HDColors.green, 'Календарь'),
+        TileInfo('Фото и видео', 'Галерея сада', Icons.photo_library_rounded, HDColors.lilac, 'Фото и видео'),
+        TileInfo('Архив и история', 'Прошлые записи', Icons.inventory_2_rounded, HDColors.pink, 'Архив и история'),
+        TileInfo('Настройки', 'Параметры приложения', Icons.settings_rounded, HDColors.blue, 'Настройки'),
+        TileInfo('Инциденты', 'События и меры', Icons.health_and_safety_rounded, HDColors.yellow, 'Инциденты'),
       ]),
     ]);
   }
 
-  Widget _brand() => const Padding(padding: EdgeInsets.only(top: 4, bottom: 16), child: Column(children: [Text('☀️ 🌈', style: TextStyle(fontSize: 27)), Text('HAPPY DAY', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: Palette.accent, letterSpacing: 1.2)), Text('Play & Learn', style: TextStyle(color: Color(0xFFB87937), fontWeight: FontWeight.bold, fontSize: 15))]));
-  Widget _welcome(String title, String subtitle) => Padding(padding: const EdgeInsets.only(bottom: 14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Palette.ink)), const SizedBox(height: 4), Text(subtitle, style: const TextStyle(color: Palette.muted))]));
-  Widget _wideCard(String title, String subtitle, IconData icon, Color color, VoidCallback tap) => Card(color: color, elevation: 0, margin: const EdgeInsets.only(bottom: 11), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)), child: InkWell(borderRadius: BorderRadius.circular(19), onTap: tap, child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [Icon(icon, size: 30, color: Palette.accent), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Palette.ink)), const SizedBox(height: 4), Text(subtitle, style: const TextStyle(color: Palette.ink, fontSize: 13))])), const Icon(Icons.chevron_right_rounded, color: Palette.accent)]))));
-  Widget _grid(List<_TileData> items) => GridView.count(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), crossAxisCount: 2, mainAxisSpacing: 11, crossAxisSpacing: 11, childAspectRatio: 1.34, children: items.map((e) => InkWell(borderRadius: BorderRadius.circular(20), onTap: () => openModule(e.route), child: Container(decoration: BoxDecoration(color: e.color, borderRadius: BorderRadius.circular(20)), padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Icon(e.icon, color: Palette.accent, size: 30), Text(e.title, style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.ink, fontSize: 15)), const Align(alignment: Alignment.bottomRight, child: Icon(Icons.arrow_forward_rounded, color: Palette.accent, size: 18))])))).toList());
+  Widget _childrenTab() => ModuleLauncher(title: parent ? 'Мой ребёнок' : teacher ? 'Моя группа' : 'Дети', subtitle: 'Карточки детей и информация о группе', icon: Icons.child_care_rounded, tiles: [
+    TileInfo('Карточки детей', 'Профили и контакты', Icons.badge_rounded, HDColors.blue, parent ? 'Карточка ребёнка' : teacher ? 'Моя группа' : 'Дети'),
+    TileInfo('Посещаемость', 'Статусы на сегодня', Icons.fact_check_rounded, HDColors.green, 'Посещаемость'),
+    if (!parent) TileInfo('Добавить ребёнка', 'Новая карточка', Icons.person_add_alt_1_rounded, HDColors.yellow, 'Добавить ребёнка'),
+    if (owner) TileInfo('Архив', 'Неактивные карточки', Icons.inventory_2_rounded, HDColors.lilac, 'Архив и история'),
+  ], onOpen: openModule);
 
-  Widget _childrenTab() => _simpleList('Дети', 'Карточки детей и информация о группе.', Icons.child_care_rounded, children.map((c) => _wideCard(c.name, '${c.age} · ${c.group} · ${c.present ? 'В садике' : 'Не пришёл'}', Icons.face_rounded, Palette.blue, () => openModule('Карточка: ${c.name}'))).toList(), isOwner ? () => _addText('Добавить ребёнка', 'Имя ребёнка', (v) => setState(() => children.add(DemoChild(v, '3 года', 'Новая группа')))) : null);
-  Widget _diaryTab() => _simpleList('Дневник', 'События сегодняшнего дня.', Icons.menu_book_rounded, diary.map((v) => _wideCard(v.split('·').first.trim(), v, Icons.event_note_rounded, Palette.green, () => openModule('Дневник'))).toList(), isParent ? null : () => _addText('Новая запись', 'Что произошло?', (v) => setState(() => diary.add(v))));
-  Widget _chatsTab() => _simpleList('Сообщения', 'Личный чат с детским садом.', Icons.chat_rounded, [ _wideCard('Детский сад HAPPY DAY', '${messages.length} сообщений · последнее ${messages.last.time}', Icons.home_rounded, Palette.blue, () => openModule('Сообщения')), if (isOwner) _wideCard('Массовое сообщение', 'Отправка нескольким родителям в личные чаты', Icons.campaign_rounded, Palette.yellow, () => openModule('Массовые сообщения')) ], null);
+  Widget _diaryTab() => ModuleLauncher(title: 'Дневник', subtitle: 'События сегодняшнего дня', icon: Icons.menu_book_rounded, tiles: [
+    TileInfo('Лента дня', 'Приход, питание, занятия', Icons.timeline_rounded, HDColors.green, 'Дневник'),
+    TileInfo('Сон и отдых', 'Начало, конец и длительность', Icons.bedtime_rounded, HDColors.lilac, 'Дневник'),
+    TileInfo('Питание', 'Завтрак, обед и полдник', Icons.restaurant_rounded, HDColors.yellow, 'Меню'),
+    if (!parent) TileInfo('Добавить запись', 'Новое событие', Icons.add_circle_outline_rounded, HDColors.blue, 'Новая запись дневника'),
+  ], onOpen: openModule);
+
+  Widget _chatTab() => ModuleLauncher(title: 'Сообщения', subtitle: 'Личная связь семьи с детским садом', icon: Icons.chat_rounded, tiles: [
+    TileInfo('Чат с детским садом', '${messages.length} сообщений', Icons.forum_rounded, HDColors.blue, 'Сообщения'),
+    if (owner) TileInfo('Массовое сообщение', 'Несколько семей · отдельные чаты', Icons.campaign_rounded, HDColors.yellow, 'Массовые сообщения'),
+    if (owner) TileInfo('Объявления', 'Важная информация для всех', Icons.announcement_rounded, HDColors.pink, 'Объявления'),
+  ], onOpen: openModule);
+
   Widget _moreTab() {
-    final items = <_TileData>[
-      _TileData('Календарь', Icons.calendar_month_rounded, Palette.blue, 'Календарь'),
-      _TileData('Меню', Icons.restaurant_menu_rounded, Palette.yellow, 'Меню'),
-      _TileData('Посещаемость', Icons.fact_check_rounded, Palette.green, 'Посещаемость'),
-      _TileData('Фото и видео', Icons.photo_library_rounded, Palette.purple, 'Фото и видео'),
-      _TileData('Профиль', Icons.person_rounded, Palette.pink, 'Профиль'),
+    final items = <TileInfo>[
+      TileInfo('Календарь', 'События и дни посещения', Icons.calendar_month_rounded, HDColors.blue, 'Календарь'),
+      TileInfo('Меню', 'Рацион детского сада', Icons.restaurant_menu_rounded, HDColors.yellow, 'Меню'),
+      TileInfo('Посещаемость', 'Приход и уход', Icons.fact_check_rounded, HDColors.green, 'Посещаемость'),
+      TileInfo('Фото и видео', 'Галерея', Icons.photo_library_rounded, HDColors.lilac, 'Фото и видео'),
+      TileInfo('Профиль', 'Личные данные', Icons.person_rounded, HDColors.pink, 'Профиль'),
     ];
-    if (isOwner) items.addAll([_TileData('Финансы', Icons.account_balance_wallet_rounded, Palette.purple, 'Финансы'), _TileData('Сотрудники', Icons.people_alt_rounded, Palette.yellow, 'Сотрудники'), _TileData('Архив и история', Icons.inventory_2_rounded, Palette.green, 'Архив и история'), _TileData('Настройки сада', Icons.settings_rounded, Palette.blue, 'Настройки сада'), _TileData('Инциденты', Icons.health_and_safety_rounded, Palette.pink, 'Инциденты')]);
-    if (isTeacher) items.addAll([_TileData('Инциденты', Icons.health_and_safety_rounded, Palette.pink, 'Инциденты'), _TileData('Моя группа', Icons.groups_rounded, Palette.green, 'Моя группа')]);
-    if (isParent) items.addAll([_TileData('Доверенные лица', Icons.family_restroom_rounded, Palette.green, 'Доверенные лица'), _TileData('Заявки', Icons.assignment_turned_in_rounded, Palette.yellow, 'Заявки'), _TileData('Оплата', Icons.account_balance_wallet_rounded, Palette.purple, 'Оплата')]);
-    return ListView(padding: const EdgeInsets.all(16), children: [_welcome('Дополнительные разделы', 'Роль: $roleName'), _grid(items)]);
+    if (owner) items.addAll([
+      TileInfo('Финансы', 'Оплаты и остатки', Icons.account_balance_wallet_rounded, HDColors.lilac, 'Финансы'),
+      TileInfo('Сотрудники', 'Команда и часы', Icons.people_alt_rounded, HDColors.yellow, 'Сотрудники'),
+      TileInfo('Архив и история', 'Архивные записи', Icons.inventory_2_rounded, HDColors.green, 'Архив и история'),
+      TileInfo('Настройки сада', 'Язык и параметры', Icons.settings_rounded, HDColors.blue, 'Настройки'),
+      TileInfo('Инциденты', 'Записи о событиях', Icons.health_and_safety_rounded, HDColors.pink, 'Инциденты'),
+    ]);
+    if (teacher) items.addAll([
+      TileInfo('Инциденты', 'Записи о событиях', Icons.health_and_safety_rounded, HDColors.pink, 'Инциденты'),
+      TileInfo('Моя группа', 'Дети на сегодня', Icons.groups_rounded, HDColors.green, 'Моя группа'),
+    ]);
+    if (parent) items.addAll([
+      TileInfo('Доверенные лица', 'Представители ребёнка', Icons.family_restroom_rounded, HDColors.green, 'Доверенные лица'),
+      TileInfo('Заявки', 'Дополнительное посещение', Icons.assignment_turned_in_rounded, HDColors.yellow, 'Заявки'),
+      TileInfo('Оплата', 'Состояние недельной оплаты', Icons.account_balance_wallet_rounded, HDColors.lilac, 'Оплата'),
+    ]);
+    return ModuleLauncher(title: 'Ещё', subtitle: 'Дополнительные разделы · $roleLabel', icon: Icons.grid_view_rounded, tiles: items, onOpen: openModule);
   }
-  Widget _simpleList(String title, String subtitle, IconData icon, List<Widget> cards, VoidCallback? add) => ListView(padding: const EdgeInsets.all(16), children: [_PageTitle(title, subtitle, icon), if (add != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: FilledButton.icon(onPressed: add, icon: const Icon(Icons.add), label: const Text('Добавить'))), ...cards]);
-  void _addText(String title, String hint, ValueChanged<String> save) => showDialog(context: context, builder: (ctx) { final controller = TextEditingController(); return AlertDialog(backgroundColor: Palette.cream, title: Text(title), content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(hintText: hint)), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Отмена')), FilledButton(onPressed: () { if (controller.text.trim().isNotEmpty) save(controller.text.trim()); Navigator.pop(ctx); }, child: const Text('Сохранить'))]); });
-  String _money(double v) => '\$${v.toStringAsFixed(2)}';
+
+  Widget _tileGrid(List<TileInfo> tiles) => GridView.builder(
+        shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: tiles.length,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.28),
+        itemBuilder: (context, index) => TileCard(info: tiles[index], onTap: () => openModule(tiles[index].route)),
+      );
 }
 
-class _TileData { final String title; final IconData icon; final Color color; final String route; const _TileData(this.title, this.icon, this.color, this.route); }
+String money(double value) => '\$${value.toStringAsFixed(2)}';
 
-class _PageTitle extends StatelessWidget {
-  final String title, subtitle; final IconData icon;
-  const _PageTitle(this.title, this.subtitle, this.icon);
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 18), child: Row(children: [Container(width: 49, height: 49, decoration: BoxDecoration(color: Palette.blue, borderRadius: BorderRadius.circular(16)), child: Icon(icon, color: Palette.accent, size: 27)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold, color: Palette.ink)), Text(subtitle, style: const TextStyle(color: Palette.muted, fontSize: 13))]))]));
+class TileInfo {
+  const TileInfo(this.title, this.subtitle, this.icon, this.color, this.route);
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color color;
+  final String route;
 }
 
-class ModulePage extends StatefulWidget {
-  final String title; final AppRole role; final List<DemoChild> children; final List<String> diary, gallery, events, menu; final List<DemoMessage> messages; final double weeklyRate, paid;
-  final VoidCallback onChanged; final ValueChanged<String> onAddDiary, onAddEvent, onAddGallery, onAddMenu, onAddMessage; final ValueChanged<double> onPayment, onRate;
-  const ModulePage({super.key, required this.title, required this.role, required this.children, required this.diary, required this.gallery, required this.events, required this.menu, required this.messages, required this.weeklyRate, required this.paid, required this.onChanged, required this.onAddDiary, required this.onAddEvent, required this.onAddGallery, required this.onAddMenu, required this.onAddMessage, required this.onPayment, required this.onRate});
+class BrandHeader extends StatelessWidget {
+  const BrandHeader({super.key});
   @override
-  State<ModulePage> createState() => _ModulePageState();
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.only(top: 5, bottom: 16),
+        child: Column(children: [Text('☀️ 🌈', style: TextStyle(fontSize: 27)), Text('HAPPY DAY', style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, color: HDColors.accent, letterSpacing: 1.2)), Text('Play & Learn', style: TextStyle(color: HDColors.brown, fontWeight: FontWeight.bold, fontSize: 15))]),
+      );
 }
 
-class _ModulePageState extends State<ModulePage> {
-  final TextEditingController _message = TextEditingController();
-  bool get owner => widget.role == AppRole.owner;
-  bool get parent => widget.role == AppRole.parent;
+class WelcomePanel extends StatelessWidget {
+  const WelcomePanel({super.key, required this.title, required this.subtitle});
+  final String title;
+  final String subtitle;
   @override
-  void dispose() { _message.dispose(); super.dispose(); }
-  void _add(String title, String hint, ValueChanged<String> save) { final c = TextEditingController(); showDialog(context: context, builder: (ctx) => AlertDialog(backgroundColor: Palette.cream, title: Text(title), content: TextField(controller: c, autofocus: true, decoration: InputDecoration(hintText: hint)), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Отмена')), FilledButton(onPressed: () { if (c.text.trim().isNotEmpty) save(c.text.trim()); Navigator.pop(ctx); setState(() {}); }, child: const Text('Сохранить'))])); }
-  Widget _card(String title, String text, IconData icon, Color color, {Widget? trailing, VoidCallback? onTap}) => Card(color: color, elevation: 0, margin: const EdgeInsets.only(bottom: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)), child: ListTile(onTap: onTap, contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 5), leading: Icon(icon, color: Palette.accent, size: 27), title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.ink)), subtitle: Text(text, style: const TextStyle(color: Palette.ink)), trailing: trailing));
-  Widget _addButton(String label, VoidCallback action) => Padding(padding: const EdgeInsets.only(bottom: 12), child: FilledButton.icon(onPressed: action, icon: const Icon(Icons.add_rounded), label: Text(label)));
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.only(bottom: 17), padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: HDColors.peach, borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: HDColors.ink)), const SizedBox(height: 5), Text(subtitle, style: const TextStyle(color: HDColors.ink, height: 1.35))]),
+      );
+}
+
+class SectionHeading extends StatelessWidget {
+  const SectionHeading(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 11), child: Text(text, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: HDColors.ink)));
+}
+
+class TileCard extends StatelessWidget {
+  const TileCard({super.key, required this.info, required this.onTap});
+  final TileInfo info;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(
+        color: info.color, borderRadius: BorderRadius.circular(21),
+        child: InkWell(borderRadius: BorderRadius.circular(21), onTap: onTap, child: Padding(
+          padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Icon(info.icon, size: 29, color: HDColors.accent),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(info.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: HDColors.ink)), const SizedBox(height: 3), Text(info.subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: HDColors.muted))]),
+            const Align(alignment: Alignment.bottomRight, child: Icon(Icons.arrow_forward_rounded, size: 17, color: HDColors.accent)),
+          ]),
+        )),
+      );
+}
+
+class WideTile extends StatelessWidget {
+  const WideTile({super.key, required this.title, required this.subtitle, required this.icon, required this.color, required this.onTap});
+  final String title, subtitle;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => Material(color: color, borderRadius: BorderRadius.circular(20), child: InkWell(borderRadius: BorderRadius.circular(20), onTap: onTap, child: Padding(padding: const EdgeInsets.all(16), child: Row(children: [Icon(icon, color: HDColors.accent, size: 30), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: HDColors.ink)), Text(subtitle, style: const TextStyle(fontSize: 12, color: HDColors.muted))])), const Icon(Icons.arrow_forward_rounded, color: HDColors.accent)]))));
+}
+
+class ModuleLauncher extends StatelessWidget {
+  const ModuleLauncher({super.key, required this.title, required this.subtitle, required this.icon, required this.tiles, required this.onOpen});
+  final String title, subtitle;
+  final IconData icon;
+  final List<TileInfo> tiles;
+  final ValueChanged<String> onOpen;
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        PageHeading(title: title, subtitle: subtitle, icon: icon),
+        GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: tiles.length, gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 11, mainAxisSpacing: 11, childAspectRatio: 1.28), itemBuilder: (context, index) => TileCard(info: tiles[index], onTap: () => onOpen(tiles[index].route))),
+      ]);
+}
+
+class PageHeading extends StatelessWidget {
+  const PageHeading({super.key, required this.title, required this.subtitle, required this.icon});
+  final String title, subtitle;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 18), child: Row(children: [Container(width: 50, height: 50, decoration: BoxDecoration(color: HDColors.blue, borderRadius: BorderRadius.circular(17)), child: Icon(icon, color: HDColors.accent, size: 27)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: HDColors.ink)), Text(subtitle, style: const TextStyle(fontSize: 12, color: HDColors.muted))]))]));
+}
+
+class ModuleScreen extends StatefulWidget {
+  const ModuleScreen({super.key, required this.title, required this.role, required this.children, required this.diary, required this.messages, required this.events, required this.gallery, required this.menu, required this.staff, required this.incidents, required this.weeklyRate, required this.paid, required this.language, required this.onRefresh, required this.onAddChild, required this.onAddDiary, required this.onAddMessage, required this.onAddEvent, required this.onAddGallery, required this.onAddMenu, required this.onAddStaff, required this.onAddIncident, required this.onPayment, required this.onRate, required this.onLanguage});
+  final String title;
+  final UserRole role;
+  final List<ChildRecord> children;
+  final List<DiaryRecord> diary;
+  final List<ChatRecord> messages;
+  final List<EventRecord> events;
+  final List<GalleryRecord> gallery;
+  final List<String> menu, staff, incidents;
+  final double weeklyRate, paid;
+  final String language;
+  final VoidCallback onRefresh;
+  final ValueChanged<String> onAddChild, onAddGallery, onAddMenu, onAddStaff, onAddIncident;
+  final void Function(String, String) onAddDiary, onAddEvent;
+  final ValueChanged<String> onAddMessage;
+  final ValueChanged<double> onPayment, onRate;
+  final ValueChanged<String> onLanguage;
+  @override
+  State<ModuleScreen> createState() => _ModuleScreenState();
+}
+
+class _ModuleScreenState extends State<ModuleScreen> {
+  final TextEditingController messageController = TextEditingController();
+  bool get owner => widget.role == UserRole.owner;
+  bool get teacher => widget.role == UserRole.teacher;
+  bool get parent => widget.role == UserRole.parent;
+  @override
+  void dispose() { messageController.dispose(); super.dispose(); }
+
+  void toast(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  void addText(String title, String hint, ValueChanged<String> save) {
+    final controller = TextEditingController();
+    showDialog(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: HDColors.cream, title: Text(title), content: TextField(controller: controller, autofocus: true, decoration: InputDecoration(hintText: hint)),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')), FilledButton(onPressed: () { final value = controller.text.trim(); if (value.isNotEmpty) { save(value); setState(() {}); } Navigator.pop(dialogContext); }, child: const Text('Сохранить'))],
+    ));
+  }
+  void addTwo(String title, String hint1, String hint2, void Function(String, String) save) {
+    final first = TextEditingController(); final second = TextEditingController();
+    showDialog(context: context, builder: (dialogContext) => AlertDialog(
+      backgroundColor: HDColors.cream, title: Text(title), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: first, decoration: InputDecoration(hintText: hint1)), TextField(controller: second, decoration: InputDecoration(hintText: hint2))]),
+      actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Отмена')), FilledButton(onPressed: () { if (first.text.trim().isNotEmpty) save(first.text.trim(), second.text.trim().isEmpty ? 'Дата уточняется' : second.text.trim()); Navigator.pop(dialogContext); setState(() {}); }, child: const Text('Сохранить'))],
+    ));
+  }
+  Widget actionButton(String label, VoidCallback onPressed) => Padding(padding: const EdgeInsets.only(bottom: 13), child: FilledButton.icon(onPressed: onPressed, icon: const Icon(Icons.add_rounded), label: Text(label)));
+  Widget infoCard(String title, String subtitle, IconData icon, Color color, {Widget? trailing, VoidCallback? onTap}) => Container(
+    margin: const EdgeInsets.only(bottom: 10), decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(18)),
+    child: ListTile(onTap: onTap, contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4), leading: Icon(icon, color: HDColors.accent, size: 27), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, color: HDColors.ink)), subtitle: Text(subtitle, style: const TextStyle(color: HDColors.muted, fontSize: 12)), trailing: trailing),
+  );
+  Widget sectionGrid(List<TileInfo> items) => GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: items.length, gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: 1.35), itemBuilder: (context, index) => TileCard(info: items[index], onTap: () => toast('${items[index].title} · демонстрационный раздел')));
+  Widget pageNote(String text) => Padding(padding: const EdgeInsets.only(top: 8, bottom: 18), child: Text(text, style: const TextStyle(color: HDColors.muted, fontSize: 11.5, height: 1.4)));
+
   @override
   Widget build(BuildContext context) {
-    final title = widget.title;
-    return Scaffold(backgroundColor: Palette.cream, appBar: AppBar(title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)), backgroundColor: Palette.cream), body: ListView(padding: const EdgeInsets.all(16), children: [
-      const Center(child: Text('🌈 HAPPY DAY  ·  Play & Learn', style: TextStyle(color: Palette.accent, fontWeight: FontWeight.w900, letterSpacing: .5))), const SizedBox(height: 16),
-      if (title == 'Дети' || title == 'Моя группа' || title.startsWith('Карточка')) ..._children(),
-      if (title == 'Посещаемость') ..._attendance(),
-      if (title == 'Дневник') ..._diary(),
-      if (title == 'Меню') ..._menu(),
-      if (title == 'Календарь' || title == 'Заявки') ..._calendar(),
-      if (title == 'Сообщения' || title == 'Массовые сообщения') ..._chat(),
-      if (title == 'Фото и видео') ..._gallery(),
-      if (title == 'Оплата' || title == 'Финансы') ..._finance(),
-      if (title == 'Сотрудники') ..._staff(),
-      if (title == 'Настройки' || title == 'Настройки сада' || title == 'Профиль') ..._settings(),
-      if (title == 'Инциденты') ..._incidents(),
-      if (title == 'Архив и история' || title == 'Уведомления' || title == 'Доверенные лица') ..._generic(),
-    ]));
+    final content = _content();
+    return Scaffold(backgroundColor: HDColors.cream, appBar: AppBar(title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w800)), backgroundColor: HDColors.cream), body: ListView(padding: const EdgeInsets.all(16), children: [const Center(child: Text('🌈 HAPPY DAY  ·  Play & Learn', style: TextStyle(color: HDColors.accent, fontWeight: FontWeight.w900, letterSpacing: .5))), const SizedBox(height: 15), ...content]));
   }
-  List<Widget> _children() => [
-    _PageTitle(widget.title, 'Тестовые карточки детей · демонстрационные данные', Icons.child_care_rounded),
-    if (owner) _addButton('Добавить ребёнка', () => _add('Новый ребёнок', 'Имя ребёнка', (v) { widget.children.add(DemoChild(v, '3 года', 'Новая группа')); widget.onChanged(); })),
-    ...widget.children.where((c) => !parent || c.name == 'Миша').map((c) => _card(c.name, '${c.age} · ${c.group} · ${c.present ? 'В садике' : 'Не пришёл'}', Icons.face_rounded, Palette.blue, trailing: const Icon(Icons.chevron_right), onTap: () => showDialog(context: context, builder: (ctx) => AlertDialog(title: Text(c.name), content: Text('Возраст: ${c.age}\nГруппа: ${c.group}\nСтатус: ${c.present ? 'В садике' : 'Не пришёл'}\nЗаметка: ${c.note}'), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть'))])))),
-    if (parent) _card('Профиль ребёнка', 'Дата рождения · контакты родителей · важная информация', Icons.badge_rounded, Palette.yellow),
+
+  List<Widget> _content() {
+    switch (widget.title) {
+      case 'Дети':
+      case 'Моя группа':
+      case 'Карточка ребёнка':
+        return _childrenPage();
+      case 'Добавить ребёнка':
+        return [const PageHeading(title: 'Новый ребёнок', subtitle: 'Демонстрационная карточка', icon: Icons.person_add_alt_1_rounded), actionButton('Создать карточку', () => addText('Добавить ребёнка', 'Имя ребёнка', widget.onAddChild))];
+      case 'Посещаемость':
+        return _attendancePage();
+      case 'Дневник':
+        return _diaryPage();
+      case 'Новая запись дневника':
+        return [const PageHeading(title: 'Новая запись', subtitle: 'Добавить событие в дневник', icon: Icons.edit_note_rounded), actionButton('Создать запись', () => addTwo('Новая запись', 'Название события', 'Описание', widget.onAddDiary))];
+      case 'Меню':
+        return _menuPage();
+      case 'Календарь':
+      case 'Заявки':
+        return _calendarPage();
+      case 'Сообщения':
+      case 'Массовые сообщения':
+      case 'Объявления':
+        return _chatPage();
+      case 'Фото и видео':
+        return _galleryPage();
+      case 'Оплата':
+      case 'Финансы':
+        return _financePage();
+      case 'Сотрудники':
+        return _staffPage();
+      case 'Настройки':
+      case 'Профиль':
+        return _settingsPage();
+      case 'Инциденты':
+        return _incidentPage();
+      case 'Архив и история':
+      case 'Уведомления':
+      case 'Доверенные лица':
+        return _genericPage();
+      default:
+        return _genericPage();
+    }
+  }
+
+  List<Widget> _childrenPage() => [
+    PageHeading(title: widget.title, subtitle: 'Карточки детей · тестовые данные', icon: Icons.child_care_rounded),
+    if (owner) actionButton('Добавить ребёнка', () => addText('Новый ребёнок', 'Имя ребёнка', widget.onAddChild)),
+    sectionGrid([
+      TileInfo('Всего детей', '${widget.children.length} карточки', Icons.groups_rounded, HDColors.blue, ''),
+      TileInfo('Сегодня в садике', '${widget.children.where((c) => c.present).length} ребёнка', Icons.check_circle_rounded, HDColors.green, ''),
+    ]),
+    const SizedBox(height: 14), const SectionHeading('Список детей'),
+    ...widget.children.where((c) => !parent || c.name == 'Миша').map(_childCard),
+    pageNote('Используются вымышленные демонстрационные данные. Настоящие профили и контакты подключаются после создания защищённой базы данных.'),
   ];
-  List<Widget> _attendance() => [
-    const _PageTitle('Посещаемость', 'Отметки прихода и ухода · сегодня', Icons.fact_check_rounded),
-    ...widget.children.where((c) => owner || c.name == 'Миша' || !parent).map((c) => _card(c.name, c.present ? 'В садике' : 'Не пришёл', Icons.child_care_rounded, c.present ? Palette.green : Palette.pink, trailing: owner || !parent ? Switch(value: c.present, onChanged: (v) { setState(() => c.present = v); widget.onChanged(); }) : null)),
-    const Text('Статусы демонстрационные. В реальном приложении время прихода и ухода будет фиксироваться автоматически.', style: TextStyle(color: Palette.muted)),
+
+  Widget _childCard(ChildRecord child) => infoCard(
+        child.name,
+        '${child.age} · ${child.group} · ${child.present ? 'В садике' : 'Не пришёл'}',
+        Icons.face_rounded,
+        child.present ? HDColors.blue : HDColors.pink,
+        trailing: const Icon(Icons.chevron_right_rounded),
+        onTap: () => showDialog(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(child.name),
+            content: Text('Возраст: ${child.age}\nГруппа: ${child.group}\nСтатус: ${child.present ? 'В садике' : 'Не пришёл'}\nЗаметка: ${child.note}'),
+            actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Закрыть'))],
+          ),
+        ),
+      );
+
+  List<Widget> _attendancePage() => [
+    const PageHeading(title: 'Посещаемость', subtitle: 'Статусы прихода и ухода · сегодня', icon: Icons.fact_check_rounded),
+    sectionGrid([TileInfo('В садике', '${widget.children.where((c) => c.present).length}', Icons.check_circle_rounded, HDColors.green, ''), TileInfo('Отсутствуют', '${widget.children.where((c) => !c.present).length}', Icons.event_busy_rounded, HDColors.pink, '')]),
+    const SizedBox(height: 14), const SectionHeading('Дети сегодня'),
+    ...widget.children.where((c) => !parent || c.name == 'Миша').map((c) => infoCard(c.name, c.present ? 'В садике · отметка демонстрационная' : 'Не пришёл', Icons.child_care_rounded, c.present ? HDColors.green : HDColors.pink, trailing: owner || teacher ? Switch(value: c.present, onChanged: (v) { setState(() => c.present = v); widget.onRefresh(); }) : null)),
+    pageNote('В настоящем приложении время прихода и ухода будет фиксироваться автоматически. В демоверсии переключатель меняет тестовый статус.'),
   ];
-  List<Widget> _diary() => [
-    _PageTitle('Дневник за сегодня', parent ? 'События дня вашего ребёнка' : 'Добавляйте события по мере дня', Icons.menu_book_rounded),
-    if (!parent) _addButton('Добавить запись', () => _add('Новая запись дневника', 'Например: Полдник — съел всё', widget.onAddDiary)),
-    ...widget.diary.map((v) => _card(v, 'Запись за сегодня', Icons.event_note_rounded, Palette.green)),
-    _card('Сон', 'Начало · окончание · общая продолжительность', Icons.bedtime_rounded, Palette.purple),
-    _card('Питание', 'Завтрак · обед · полдник', Icons.restaurant_rounded, Palette.yellow),
+
+  List<Widget> _diaryPage() => [
+    const PageHeading(title: 'Дневник за сегодня', subtitle: 'Лента дня ребёнка', icon: Icons.menu_book_rounded),
+    if (!parent) actionButton('Добавить запись', () => addTwo('Новая запись дневника', 'Событие', 'Подробности', widget.onAddDiary)),
+    sectionGrid([TileInfo('Питание', 'Завтрак · обед · полдник', Icons.restaurant_rounded, HDColors.yellow, ''), TileInfo('Сон', 'Начало · конец · длительность', Icons.bedtime_rounded, HDColors.lilac, '')]),
+    const SizedBox(height: 16), const SectionHeading('Хронология'),
+    ...widget.diary.map(_diaryEntry),
+    pageNote('Родители видят дневник только своего ребёнка и только за текущий день. Записи демонстрационные.'),
   ];
-  List<Widget> _menu() => [
-    _PageTitle('Меню', 'Питание в детском саду', Icons.restaurant_menu_rounded),
-    if (owner) _addButton('Добавить блюдо / приём пищи', () => _add('Добавить в меню', 'Название приёма пищи и блюда', widget.onAddMenu)),
-    ...widget.menu.map((v) => _card(v, 'Меню на следующий день', Icons.restaurant_rounded, Palette.yellow)),
+
+  Widget _diaryEntry(DiaryRecord entry) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 48, child: Text(entry.time, style: const TextStyle(fontSize: 12, color: HDColors.muted, fontWeight: FontWeight.w700))),
+          Column(children: [
+            Container(width: 36, height: 36, decoration: const BoxDecoration(color: HDColors.green, shape: BoxShape.circle), child: Icon(entry.icon, color: HDColors.accent, size: 19)),
+            Container(width: 2, height: 48, color: HDColors.green),
+          ]),
+          const SizedBox(width: 10),
+          Expanded(child: Container(
+            margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(13),
+            decoration: BoxDecoration(color: HDColors.white, borderRadius: BorderRadius.circular(16)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(entry.title, style: const TextStyle(fontWeight: FontWeight.w800, color: HDColors.ink)),
+              const SizedBox(height: 4), Text(entry.detail, style: const TextStyle(color: HDColors.muted, fontSize: 12)),
+            ]),
+          )),
+        ],
+      );
+
+  List<Widget> _menuPage() => [
+    const PageHeading(title: 'Меню детского сада', subtitle: 'Питание на следующий день', icon: Icons.restaurant_menu_rounded),
+    if (owner) actionButton('Добавить блюдо', () => addText('Добавить приём пищи', 'Например: Завтрак — каша и банан', widget.onAddMenu)),
+    sectionGrid([TileInfo('Завтрак', 'Утренний приём пищи', Icons.free_breakfast_rounded, HDColors.yellow, ''), TileInfo('Обед', 'Горячее питание', Icons.soup_kitchen_rounded, HDColors.peach, ''), TileInfo('Полдник', 'Лёгкий перекус', Icons.local_cafe_rounded, HDColors.green, '')]),
+    const SizedBox(height: 15), const SectionHeading('Меню на завтра'),
+    ...widget.menu.map((v) => infoCard(v, 'Общее меню для всех детей', Icons.restaurant_rounded, HDColors.yellow)),
+    pageNote('Меню заполняется один раз на следующий день. История меню и push-публикация в этой версии не подключены.'),
   ];
-  List<Widget> _calendar() => [
-    _PageTitle('Календарь', 'Декабрь 2026 · январь 2027', Icons.calendar_month_rounded),
-    _card('Понедельник', 'Календарная неделя начинается с понедельника', Icons.calendar_today_rounded, Palette.blue),
-    if (owner) _addButton('Добавить событие / закрытый день', () => _add('Новое событие', 'Название и дата события', widget.onAddEvent)),
-    ...widget.events.map((v) => _card(v, parent ? 'Событие детского сада' : 'Событие · нажмите для подробностей', Icons.event_rounded, Palette.green, trailing: parent ? TextButton(onPressed: () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Заявка отправлена (демо)'))), child: const Text('Участвуем')) : null)),
-    if (parent) _addButton('Запросить дополнительный день', () => ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Запрос отправлен Дороти (демо)')))),
+
+  List<Widget> _calendarPage() => [
+    const PageHeading(title: 'Календарь', subtitle: 'События и план посещения', icon: Icons.calendar_month_rounded),
+    if (owner) actionButton('Добавить событие', () => addTwo('Новое событие', 'Название события', 'Дата', widget.onAddEvent)),
+    _calendarPreview(), const SizedBox(height: 16), const SectionHeading('Ближайшие события'),
+    ...widget.events.map((e) => infoCard(e.title, '${e.date} · ${e.detail}', Icons.event_rounded, HDColors.green, trailing: parent ? TextButton(onPressed: () => toast('Заявка отправлена (демо)'), child: const Text('Участвуем')) : const Icon(Icons.chevron_right_rounded))),
+    if (parent) actionButton('Запросить дополнительный день', () => toast('Запрос отправлен Дороти (демо)')),
+    pageNote('Календарная неделя начинается с понедельника. Полная синхронизация расписания появится после подключения базы данных.'),
   ];
-  List<Widget> _chat() => [
-    _PageTitle('Детский сад HAPPY DAY', 'Личная переписка с семьёй', Icons.chat_rounded),
-    ...widget.messages.map((m) => Align(alignment: m.from ? Alignment.centerRight : Alignment.centerLeft, child: Container(margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(13), constraints: const BoxConstraints(maxWidth: 290), decoration: BoxDecoration(color: m.from ? Palette.blue : Palette.green, borderRadius: BorderRadius.circular(16)), child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Align(alignment: Alignment.centerLeft, child: Text(m.text, style: const TextStyle(color: Palette.ink))), const SizedBox(height: 4), Text(m.time, style: const TextStyle(color: Palette.muted, fontSize: 11))])))),
-    const SizedBox(height: 8),
-    if (owner || parent) Row(children: [Expanded(child: TextField(controller: _message, decoration: InputDecoration(hintText: 'Написать сообщение…', filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none)))), IconButton(onPressed: () { if (_message.text.trim().isNotEmpty) { widget.onAddMessage(_message.text.trim()); _message.clear(); setState(() {}); } }, icon: const Icon(Icons.send_rounded, color: Palette.accent))]),
-    const SizedBox(height: 8), const Text('В демонстрации сообщения хранятся только в памяти приложения. Вложения и push-уведомления подключаются позже.', style: TextStyle(color: Palette.muted, fontSize: 12)),
-    if (owner && widget.title == 'Массовые сообщения') _card('Массовая отправка', 'Выбор родителей и подтверждение списка получателей будет подключён к серверной версии.', Icons.campaign_rounded, Palette.yellow),
+
+  Widget _calendarPreview() {
+    const labels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: HDColors.white, borderRadius: BorderRadius.circular(19)),
+      child: Column(children: [
+        const Text('Декабрь 2026', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: HDColors.ink)),
+        const SizedBox(height: 10),
+        Row(children: labels.map((label) => Expanded(child: Center(child: Text(label, style: const TextStyle(color: HDColors.muted, fontSize: 11, fontWeight: FontWeight.bold))))).toList()),
+        const SizedBox(height: 8),
+        ...List.generate(5, (row) => Row(children: List.generate(7, (column) {
+          final day = row * 7 + column + 1;
+          final marked = day == 30 || day == 5;
+          return Expanded(child: Container(
+            margin: const EdgeInsets.all(3), height: 34,
+            decoration: BoxDecoration(color: marked ? HDColors.green : HDColors.cream, borderRadius: BorderRadius.circular(10)),
+            child: Center(child: Text('$day', style: TextStyle(color: marked ? HDColors.accent : HDColors.ink, fontWeight: marked ? FontWeight.w800 : FontWeight.normal))),
+          ));
+        }))),
+      ]),
+    );
+  }
+
+  List<Widget> _chatPage() => [
+    const PageHeading(title: 'Детский сад HAPPY DAY', subtitle: 'Личная переписка с семьёй', icon: Icons.chat_rounded),
+    ...widget.messages.map((m) => Align(alignment: m.fromParent ? Alignment.centerRight : Alignment.centerLeft, child: Container(constraints: const BoxConstraints(maxWidth: 300), margin: const EdgeInsets.only(bottom: 9), padding: const EdgeInsets.all(13), decoration: BoxDecoration(color: m.fromParent ? HDColors.blue : HDColors.green, borderRadius: BorderRadius.circular(17)), child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Align(alignment: Alignment.centerLeft, child: Text(m.text, style: const TextStyle(color: HDColors.ink))), const SizedBox(height: 4), Text(m.time, style: const TextStyle(fontSize: 10, color: HDColors.muted))])))),
+    const SizedBox(height: 6),
+    if (owner || parent) Row(children: [Expanded(child: TextField(controller: messageController, decoration: InputDecoration(hintText: 'Написать сообщение…', filled: true, fillColor: HDColors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none)))), IconButton(onPressed: () { final text = messageController.text.trim(); if (text.isNotEmpty) { widget.onAddMessage(text); messageController.clear(); setState(() {}); } }, icon: const Icon(Icons.send_rounded, color: HDColors.accent))]),
+    if (owner && widget.title == 'Массовые сообщения') actionButton('Создать массовое сообщение', () => addText('Сообщение для родителей', 'Текст объявления', (v) => toast('Черновик подготовлен: $v'))),
+    pageNote('Демонстрационная переписка хранится только в памяти приложения. Фото, PDF, голосовые сообщения и push подключаются на серверном этапе.'),
   ];
-  List<Widget> _gallery() => [
-    _PageTitle('Фото и видео', 'Публикации детского сада · тестовая галерея', Icons.photo_library_rounded),
-    if (owner) _addButton('Добавить публикацию', () => _add('Новая публикация', 'Подпись к фото или видео', widget.onAddGallery)),
-    ...widget.gallery.map((v) => Container(height: 150, margin: const EdgeInsets.only(bottom: 12), decoration: BoxDecoration(color: Palette.purple, borderRadius: BorderRadius.circular(20)), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.photo_rounded, size: 43, color: Palette.accent), const SizedBox(height: 9), Text(v, style: const TextStyle(fontWeight: FontWeight.bold, color: Palette.ink)), const Text('Фото/видео появится после подключения хранилища', style: TextStyle(fontSize: 11, color: Palette.muted))]))),
-    const Text('Плановое хранение публикаций: 24 часа. В этой версии изображения-заглушки, загрузка и скачивание ещё не подключены.', style: TextStyle(color: Palette.muted, fontSize: 12)),
+
+  List<Widget> _galleryPage() => [
+    const PageHeading(title: 'Фото и видео', subtitle: 'Галерея публикаций детского сада', icon: Icons.photo_library_rounded),
+    if (owner) actionButton('Добавить публикацию', () => addText('Новая публикация', 'Подпись к фото или видео', widget.onAddGallery)),
+    GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: widget.gallery.length, gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, crossAxisSpacing: 10, mainAxisSpacing: 10, childAspectRatio: .95), itemBuilder: (context, index) { final item = widget.gallery[index]; final colors = [HDColors.lilac, HDColors.blue, HDColors.pink, HDColors.yellow]; return Container(decoration: BoxDecoration(color: colors[index % colors.length], borderRadius: BorderRadius.circular(19)), child: InkWell(borderRadius: BorderRadius.circular(19), onTap: () => showDialog(context: context, builder: (ctx) => AlertDialog(title: Text(item.caption), content: const Text('В этой демоверсии показана заглушка фотографии. Настоящие фото и видео появятся после подключения защищённого хранилища.'), actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Закрыть'))])), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.photo_rounded, size: 48, color: HDColors.accent), const SizedBox(height: 8), Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(item.caption, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, color: HDColors.ink))), Text(item.date, style: const TextStyle(fontSize: 11, color: HDColors.muted))]))); }),
+    pageNote('Плановое хранение публикаций — 24 часа. Загрузка, скачивание и журнал просмотров будут подключены к облачному хранилищу.'),
   ];
-  List<Widget> _finance() => [
-    _PageTitle(parent ? 'Оплата' : 'Финансы', 'Недельная оплата · понедельник', Icons.account_balance_wallet_rounded),
-    _card('Стоимость недели', '\$${widget.weeklyRate.toStringAsFixed(2)}', Icons.payments_rounded, Palette.blue),
-    _card('Оплачено', '\$${widget.paid.toStringAsFixed(2)}', Icons.check_circle_rounded, Palette.green),
-    _card('Остаток', '\$${(widget.weeklyRate - widget.paid).toStringAsFixed(2)}', Icons.pending_actions_rounded, Palette.yellow),
-    if (owner) _addButton('Отметить оплату Cash / Zelle', () => showDialog(context: context, builder: (ctx) => AlertDialog(title: const Text('Отметить оплату'), content: const Text('Выберите способ оплаты'), actions: [TextButton(onPressed: () { widget.onPayment(widget.weeklyRate - widget.paid); Navigator.pop(ctx); setState(() {}); }, child: const Text('Cash')), TextButton(onPressed: () { widget.onPayment(widget.weeklyRate - widget.paid); Navigator.pop(ctx); setState(() {}); }, child: const Text('Zelle'))]))),
-    if (owner) _addButton('Изменить недельную ставку', () => _add('Новая ставка', 'Сумма в долларах', (v) { final n = double.tryParse(v); if (n != null && n >= 0) widget.onRate(n); })),
-    const Text('Демонстрационный расчёт. Реальные платежи не принимаются, данные не сохраняются на сервере.', style: TextStyle(color: Palette.muted, fontSize: 12)),
+
+  List<Widget> _financePage() => [
+    PageHeading(title: parent ? 'Оплата' : 'Финансы', subtitle: 'Недельная оплата · по понедельникам', icon: Icons.account_balance_wallet_rounded),
+    sectionGrid([TileInfo('Стоимость недели', money(widget.weeklyRate), Icons.payments_rounded, HDColors.blue, ''), TileInfo('Оплачено', money(widget.paid), Icons.check_circle_rounded, HDColors.green, ''), TileInfo('Остаток', money((widget.weeklyRate - widget.paid).clamp(0, double.infinity)), Icons.pending_actions_rounded, HDColors.yellow, ''), TileInfo('Статус', widget.paid >= widget.weeklyRate ? 'Оплачено' : widget.paid > 0 ? 'Частично' : 'Не оплачено', Icons.receipt_long_rounded, HDColors.lilac, '')]),
+    const SizedBox(height: 15),
+    if (owner) actionButton('Отметить оплату Cash / Zelle', () => showDialog(context: context, builder: (ctx) => AlertDialog(title: const Text('Отметить оплату'), content: const Text('Выберите демонстрационный способ оплаты.'), actions: [TextButton(onPressed: () { widget.onPayment(widget.weeklyRate - widget.paid); Navigator.pop(ctx); setState(() {}); }, child: const Text('Cash')), TextButton(onPressed: () { widget.onPayment(widget.weeklyRate - widget.paid); Navigator.pop(ctx); setState(() {}); }, child: const Text('Zelle'))]))),
+    if (owner) actionButton('Изменить недельную ставку', () => addText('Новая ставка', 'Сумма в долларах', (v) { final amount = double.tryParse(v); if (amount != null && amount >= 0) widget.onRate(amount); })),
+    pageNote('В демоверсии платежи не принимаются. Родители видят сумму и остаток; владелец отмечает Cash или Zelle. Реальные напоминания и расчёты подключаются позже.'),
   ];
-  List<Widget> _staff() => [
-    const _PageTitle('Сотрудники', 'Профили, рабочее время и расчёт оплаты', Icons.people_alt_rounded),
-    _card('Алина · Владелица', 'Администратор · полный доступ', Icons.person_rounded, Palette.pink),
-    _card('Воспитатель 1', 'Рабочее время · 8:30–16:00', Icons.person_rounded, Palette.blue),
-    _card('История работы', 'Часы и недельный расчёт оплаты', Icons.schedule_rounded, Palette.green),
-    if (owner) _addButton('Добавить сотрудника', () => _add('Новый сотрудник', 'Имя сотрудника', (v) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$v добавлен(а) в демо'))))),
+
+  List<Widget> _staffPage() => [
+    const PageHeading(title: 'Сотрудники', subtitle: 'Команда, рабочее время и расчёт оплаты', icon: Icons.people_alt_rounded),
+    if (owner) actionButton('Добавить сотрудника', () => addText('Новый сотрудник', 'Имя сотрудника', widget.onAddStaff)),
+    sectionGrid([TileInfo('Рабочее время', '8:30–16:00', Icons.schedule_rounded, HDColors.blue, ''), TileInfo('Расчёт', 'Почасовая / недельная оплата', Icons.payments_rounded, HDColors.green, '')]),
+    const SizedBox(height: 15), const SectionHeading('Команда'),
+    ...widget.staff.map((s) => infoCard(s, 'Профиль сотрудника · демонстрационные данные', Icons.person_rounded, HDColors.pink)),
+    pageNote('В демоверсии отображаются тестовые профили. Реальные права доступа, рабочая история и расчёт зарплаты подключаются отдельно.'),
   ];
-  List<Widget> _settings() => [
-    const _PageTitle('Настройки', 'Демонстрационные параметры приложения', Icons.settings_rounded),
-    _card('Язык приложения', 'Русский / English', Icons.language_rounded, Palette.blue, trailing: DropdownButton<String>(value: 'Русский', items: const [DropdownMenuItem(value: 'Русский', child: Text('RU')), DropdownMenuItem(value: 'English', child: Text('EN'))], onChanged: (v) { if (v != null) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Выбран язык: $v (демо)'))); })),
-    _card('Безопасность', 'В реальной версии: вход по телефону и управление устройствами', Icons.lock_rounded, Palette.green),
-    _card('Уведомления', 'Настройки push-уведомлений будут доступны после подключения сервера', Icons.notifications_rounded, Palette.yellow),
-    _card('О приложении', 'HAPPY DAY Play & Learn · локальная демонстрация', Icons.info_outline_rounded, Palette.purple),
+
+  List<Widget> _settingsPage() => [
+    const PageHeading(title: 'Настройки', subtitle: 'Параметры профиля и приложения', icon: Icons.settings_rounded),
+    infoCard('Язык приложения', 'Текущий язык: ${widget.language}', Icons.language_rounded, HDColors.blue, trailing: DropdownButton<String>(value: widget.language, items: const [DropdownMenuItem(value: 'Русский', child: Text('RU')), DropdownMenuItem(value: 'English', child: Text('EN'))], onChanged: (v) { if (v != null) { widget.onLanguage(v); setState(() {}); } })),
+    infoCard('Безопасность', 'Вход по телефону и управление устройствами — серверный этап', Icons.lock_rounded, HDColors.green),
+    infoCard('Уведомления', 'Push-уведомления будут доступны после подключения сервера', Icons.notifications_rounded, HDColors.yellow),
+    infoCard('О приложении', 'HAPPY DAY Play & Learn · локальная демонстрация', Icons.info_outline_rounded, HDColors.lilac),
+    pageNote('Переключение языка пока демонстрационное: полноценный перевод интерфейса будет подключён отдельным этапом.'),
   ];
-  List<Widget> _incidents() => [
-    const _PageTitle('Инциденты', 'Записи о событиях и уведомление родителей', Icons.health_and_safety_rounded),
-    ...['Падение / удар', 'Царапина', 'Укус', 'Плохое самочувствие', 'Другое'].map((v) => _card(v, 'Добавьте описание, принятые меры и при необходимости фото', Icons.report_problem_rounded, Palette.pink)),
-    if (!parent) _addButton('Создать запись об инциденте', () => _add('Новый инцидент', 'Краткое описание события', (v) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Инцидент записан в демо: $v'))))),
+
+  List<Widget> _incidentPage() => [
+    const PageHeading(title: 'Инциденты', subtitle: 'События, описание и принятые меры', icon: Icons.health_and_safety_rounded),
+    if (!parent) actionButton('Создать запись об инциденте', () => addText('Новый инцидент', 'Описание события и принятые меры', widget.onAddIncident)),
+    sectionGrid(['Падение / удар', 'Царапина', 'Укус', 'Плохое самочувствие'].map((v) => TileInfo(v, 'Тип события', Icons.report_problem_rounded, HDColors.pink, '')).toList()),
+    const SizedBox(height: 14), const SectionHeading('Записи'),
+    if (widget.incidents.isEmpty) infoCard('Пока нет записей', 'Созданные инциденты появятся здесь', Icons.check_circle_outline_rounded, HDColors.green),
+    ...widget.incidents.map((v) => infoCard(v, 'Запись создана в демоверсии', Icons.assignment_rounded, HDColors.pink)),
+    pageNote('Реальные уведомления родителей и подтверждение ознакомления будут подключены после серверной интеграции.'),
   ];
-  List<Widget> _generic() => [
-    _PageTitle(widget.title, 'Раздел демонстрационной версии', Icons.folder_open_rounded),
-    _card('История и действия', 'Здесь будут отображаться записи и изменения.', Icons.history_rounded, Palette.blue),
-    _card('Демонстрационные данные', 'Содержимое не является реальными данными детей и семей.', Icons.info_outline_rounded, Palette.yellow),
-    if (widget.title == 'Доверенные лица') _card('Представитель ребёнка', 'Тестовая запись · доступ только к галерее', Icons.family_restroom_rounded, Palette.green),
-  ];
+
+  List<Widget> _genericPage() {
+    final isTrusted = widget.title == 'Доверенные лица';
+    final isArchive = widget.title == 'Архив и история';
+    return [PageHeading(title: widget.title, subtitle: 'Дополнительный раздел HAPPY DAY', icon: isTrusted ? Icons.family_restroom_rounded : isArchive ? Icons.inventory_2_rounded : Icons.notifications_rounded), sectionGrid([
+      TileInfo(isTrusted ? 'Представители' : isArchive ? 'Архив детей' : 'Новые уведомления', 'Демонстрационные данные', Icons.folder_open_rounded, HDColors.blue, ''),
+      TileInfo(isTrusted ? 'Права доступа' : isArchive ? 'История изменений' : 'Настройки уведомлений', 'Информация раздела', Icons.manage_history_rounded, HDColors.green, ''),
+    ]), infoCard('Демо-режим', 'Содержимое показано для проверки структуры будущего приложения.', Icons.info_outline_rounded, HDColors.yellow), pageNote('Для настоящего доступа, хранения и истории потребуется серверная база данных.')];
+  }
 }
