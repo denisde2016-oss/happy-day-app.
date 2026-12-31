@@ -1,9 +1,8 @@
+
 name: Build Android APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 permissions:
   contents: read
@@ -14,22 +13,50 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
       - name: Generate Android platform files
         run: flutter create --platforms=android --org com.happyday .
+
+      - name: Configure Android permissions and minimum SDK
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          text = manifest.read_text()
+          marker = '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+          permissions = '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.CAMERA" />\n'
+          if 'android.permission.RECORD_AUDIO' not in text:
+              text = text.replace(marker, marker + '\n' + permissions)
+          manifest.write_text(text)
+
+          for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
+              path = Path(name)
+              if path.exists():
+                  value = path.read_text()
+                  value = value.replace('minSdk = flutter.minSdkVersion', 'minSdk = 23')
+                  value = value.replace('minSdkVersion flutter.minSdkVersion', 'minSdkVersion 23')
+                  path.write_text(value)
+          PYCODE
+
       - name: Get dependencies
         run: flutter pub get
+
       - name: Build release APK
         run: flutter build apk --release
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
