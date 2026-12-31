@@ -1,15 +1,21 @@
 name: happy_day_play_learn
 description: HAPPY DAY Play & Learn daycare app demo.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.11.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  image_picker: ^1.2.4
+  record: ^6.2.1
+  audioplayers: ^6.8.1
+  shared_preferences: ^2.5.6
+  path_provider: ^2.1.5
+  file_picker: ^13.6.3
 
 dev_dependencies:
   flutter_test:
